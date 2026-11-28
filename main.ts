@@ -1,3 +1,8 @@
+// HomeBudget entrypoint — hands this household budget site in for grading.
+// The site itself lives in app/ (plain static files, no build step, nothing loaded
+// over the network). This entrypoint copies app/ and screenshots/ to the output
+// directory and writes dossier.json with the vendored make.fun library, then
+// prints a one-line summary so a failed handover is obvious in the log.
 // A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
 // static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
 // nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
@@ -22,6 +27,10 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// HomeBudget guard: refuse to hand in an empty site instead of grading a broken one.
+const indexPath = join(here, 'app', 'index.html');
+if (!existsSync(indexPath)) throw new Error('HomeBudget: app/index.html is missing, nothing to hand in');
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
@@ -34,3 +43,6 @@ writeFileSync(
   join(out, 'dossier.json'),
   buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
 );
+
+// HomeBudget handover summary: one line in the log proves the copy landed.
+console.log(`HomeBudget: handed in app/ and screenshots/ to ${out}`);

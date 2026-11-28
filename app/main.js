@@ -87,6 +87,7 @@ function bindTransactions() {
     });
     save();
     document.getElementById('add-msg').textContent = `Added ${note} — ${money(amount)}. Totals updated.`;
+    form.reset();
     render();
   });
   document.getElementById('f-type').addEventListener('change', (e) => { filter.type = e.target.value; render(); });
@@ -102,7 +103,9 @@ function bindBudgets() {
     const input = app.querySelector(`[data-budget="${btn.dataset.saveBudget}"]`);
     const value = Number(input.value);
     if (!value || value < 0) return;
-    state.categories.find((c) => c.id === btn.dataset.saveBudget).budget = value;
+    const cat = state.categories.find((c) => c.id === btn.dataset.saveBudget);
+    if (!cat) return;
+    cat.budget = value;
     save(); render();
   }));
   document.getElementById('reset-data').addEventListener('click', () => {
